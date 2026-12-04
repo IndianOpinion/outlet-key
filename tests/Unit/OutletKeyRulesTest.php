@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IndianOpinion\OutletKey\Tests\Unit;
 
+use IndianOpinion\OutletKey\ArticleKeyer;
 use IndianOpinion\OutletKey\OutletMap;
 use IndianOpinion\OutletKey\OutletResolver;
 use PHPUnit\Framework\TestCase;
@@ -111,6 +112,38 @@ final class OutletKeyRulesTest extends TestCase
         self::assertSame('bbc.com', $this->resolver->outletKey('bbc.co.uk'));
         $trace = $this->resolver->explain('www.ndtv.in');
         self::assertSame('alias of ndtv.in', $trace->find('alias')['note'] ?? null);
+    }
+
+    /**
+     * Case 22 for a renamed outlet: the legacy host of X keys with the new one,
+     * through its mirror hosts too, so one post is never two outlets.
+     */
+    public function testCase22LegacyTwitterHostIsAnAliasOfX(): void
+    {
+        foreach (['twitter.com', 'www.twitter.com', 'mobile.twitter.com', 'm.twitter.com'] as $host) {
+            self::assertSame('x.com', $this->resolver->outletKey('https://' . $host . '/indianopinion/status/1'), $host);
+        }
+        self::assertSame('x.com', $this->resolver->outletKey('https://x.com/indianopinion/status/1'));
+        self::assertTrue($this->resolver->sameOutlet(
+            $this->resolver->outletKey('https://twitter.com/indianopinion/status/1'),
+            $this->resolver->outletKey('https://x.com/indianopinion/status/1')
+        ));
+        self::assertSame('alias of twitter.com', $this->resolver->explain('twitter.com')->find('alias')['note'] ?? null);
+
+        $keyer = new ArticleKeyer($this->resolver);
+        self::assertTrue($keyer->sameArticle(
+            $keyer->articleKey('https://mobile.twitter.com/indianopinion/status/1?ref_src=twsrc'),
+            $keyer->articleKey('https://x.com/indianopinion/status/1')
+        ));
+    }
+
+    /**
+     * A link shortener is not an alias: t.co links point at any site, so it
+     * keeps its own key and callers resolve it first (see Limitations).
+     */
+    public function testLinkShortenerIsNotAliased(): void
+    {
+        self::assertSame('t.co', $this->resolver->outletKey('https://t.co/AbCdEf123'));
     }
 
     public function testCase23BareHostAndUrlAgree(): void

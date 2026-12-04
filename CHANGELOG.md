@@ -6,6 +6,10 @@ Each release lists code changes and, under `Map`, changes to `data/outlets.json`
 
 ## [Unreleased]
 
+### Map
+
+- Version `2026.12.04`: `twitter.com` is an alias of `x.com`, so a post linked through the legacy host and through the new one gets one outlet key and one article key (#6). This moves existing keys: every `twitter.com` URL (and its `www`, `mobile` and `m` hosts) now keys as `x.com`, and its outlet and article hashes change with it. If you store keys, re-key stored `twitter.com` rows or check both forms during the transition. `t.co` is a link shortener and is deliberately not an alias.
+
 ## [0.1.0] - 2026-11-13
 
 ### Added
