@@ -23,6 +23,8 @@ The first command adds this to your `composer.json`, if you prefer to edit it by
 ]
 ```
 
+Composer reads a `vcs` repository on GitHub through the GitHub API. If it stops with a rate-limit or "Could not authenticate against github.com" message, give it a GitHub token (`composer config --global github-oauth.github.com <token>`; a token with no scopes is enough for a public repository) and run the command again.
+
 Once the package is on Packagist, the `repositories` entry is no longer needed; leaving it in does no harm.
 
 Without Composer, copy or clone the repository and require the bootstrap file. It registers an autoloader for the `IndianOpinion\OutletKey` namespace and nothing else.
