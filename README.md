@@ -23,7 +23,7 @@ The first command adds this to your `composer.json`, if you prefer to edit it by
 ]
 ```
 
-Composer reads a `vcs` repository on GitHub through the GitHub API. If it stops with a rate-limit or "Could not authenticate against github.com" message, give it a GitHub token (`composer config --global github-oauth.github.com <token>`; a token with no scopes is enough for a public repository) and run the command again.
+Composer reads a GitHub `vcs` repository through the GitHub API, which allows 60 anonymous requests an hour. If it stops with a 403, a rate-limit message, "Could not authenticate against github.com" or `Permission denied (publickey)`, add `"no-api": true` to the entry so Composer clones over HTTPS instead, or give Composer a GitHub token (`composer config --global github-oauth.github.com <token>`; a token with no scopes is enough for a public repository).
 
 Once the package is on Packagist, the `repositories` entry is no longer needed; leaving it in does no harm.
 
