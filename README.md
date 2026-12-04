@@ -8,11 +8,22 @@ This project came out of the work on indianopinion.org and is written from scrat
 
 ## Install
 
-With Composer:
+With Composer. The package is not on Packagist yet (the listing is pending), so add the GitHub repository first, then require it:
 
 ```sh
+composer config repositories.outlet-key vcs https://github.com/IndianOpinion/outlet-key
 composer require indianopinion/outlet-key
 ```
+
+The first command adds this to your `composer.json`, if you prefer to edit it by hand:
+
+```json
+"repositories": [
+    {"type": "vcs", "url": "https://github.com/IndianOpinion/outlet-key"}
+]
+```
+
+Once the package is on Packagist, the `repositories` entry is no longer needed; leaving it in does no harm.
 
 Without Composer, copy or clone the repository and require the bootstrap file. It registers an autoloader for the `IndianOpinion\OutletKey` namespace and nothing else.
 

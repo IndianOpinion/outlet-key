@@ -6,6 +6,10 @@ Each release lists code changes and, under `Map`, changes to `data/outlets.json`
 
 ## [Unreleased]
 
+### Fixed
+
+- README: the Composer install now adds the GitHub repository as a `vcs` source before `composer require`, because the package is not on Packagist yet (#4).
+
 ## [0.1.0] - 2026-11-13
 
 ### Added
