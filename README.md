@@ -8,11 +8,24 @@ This project came out of the work on indianopinion.org and is written from scrat
 
 ## Install
 
-With Composer:
+With Composer. The package is not on Packagist yet (the listing is pending), so tell Composer where it lives first, then require it:
 
 ```sh
+composer config repositories.outlet-key '{"type": "vcs", "url": "https://github.com/IndianOpinion/outlet-key", "no-api": true}'
 composer require indianopinion/outlet-key
 ```
+
+The first command adds this to your `composer.json`, if you prefer to edit it by hand (Composer 2.11 also writes `"name": "outlet-key"` into the entry, which changes nothing):
+
+```json
+"repositories": [
+    {"type": "vcs", "url": "https://github.com/IndianOpinion/outlet-key", "no-api": true}
+]
+```
+
+`"no-api": true` makes Composer read the repository with git over HTTPS instead of the GitHub API, so no GitHub token is needed; the machine running Composer needs `git`. Without it, Composer reads every branch and tag through the API, which allows 60 anonymous requests an hour, so on shared machines and CI runners the install often stops with a 403, a rate-limit message, "Could not authenticate against github.com" or `Permission denied (publickey)`. If Composer has a GitHub token (`composer config --global github-oauth.github.com <token>`; a token with no scopes is enough for a public repository), the plain form `composer config repositories.outlet-key vcs https://github.com/IndianOpinion/outlet-key` works too.
+
+Once the package is on Packagist, the `repositories` entry can be removed; while it is there, Composer still reads the repository on every update.
 
 Without Composer, copy or clone the repository and require the bootstrap file. It registers an autoloader for the `IndianOpinion\OutletKey` namespace and nothing else.
 

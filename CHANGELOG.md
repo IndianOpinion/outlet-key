@@ -6,6 +6,10 @@ Each release lists code changes and, under `Map`, changes to `data/outlets.json`
 
 ## [Unreleased]
 
+### Fixed
+
+- README: the Composer install now adds the GitHub repository as a `vcs` source with `"no-api": true` before `composer require`, because the package is not on Packagist yet; with `no-api` no GitHub token is needed (#4).
+
 ### Map
 
 - Version `2026.12.04`: `twitter.com` is an alias of `x.com`, so a post linked through the legacy host and through the new one gets one outlet key and one article key (#6). This moves existing keys: every `twitter.com` URL (and its `www`, `mobile` and `m` hosts) now keys as `x.com`, and its outlet and article hashes change with it. If you store keys, re-key stored `twitter.com` rows or check both forms during the transition. `t.co` is a link shortener and is deliberately not an alias. The media hosts `pic.twitter.com` and `pic.x.com` and the API hosts `api.twitter.com` and `api.x.com` are added to the pass-through list and keep their own key, so a media id never shares an article key with a profile (`pic.twitter.com/abc` and `x.com/abc` stay apart). This also moves keys: those four hosts keyed as `twitter.com` or `x.com` before and now key as themselves.
