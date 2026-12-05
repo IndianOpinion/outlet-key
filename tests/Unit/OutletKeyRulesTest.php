@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IndianOpinion\OutletKey\Tests\Unit;
 
+use IndianOpinion\OutletKey\ArticleKeyer;
 use IndianOpinion\OutletKey\OutletMap;
 use IndianOpinion\OutletKey\OutletResolver;
 use PHPUnit\Framework\TestCase;
@@ -111,6 +112,65 @@ final class OutletKeyRulesTest extends TestCase
         self::assertSame('bbc.com', $this->resolver->outletKey('bbc.co.uk'));
         $trace = $this->resolver->explain('www.ndtv.in');
         self::assertSame('alias of ndtv.in', $trace->find('alias')['note'] ?? null);
+    }
+
+    /**
+     * Case 22 for a renamed outlet: the legacy host of X keys with the new one,
+     * through its mirror hosts too, so one post is never two outlets.
+     */
+    public function testCase22LegacyTwitterHostIsAnAliasOfX(): void
+    {
+        foreach (['twitter.com', 'www.twitter.com', 'mobile.twitter.com', 'm.twitter.com'] as $host) {
+            self::assertSame('x.com', $this->resolver->outletKey('https://' . $host . '/indianopinion/status/1'), $host);
+        }
+        self::assertSame('x.com', $this->resolver->outletKey('https://x.com/indianopinion/status/1'));
+        self::assertTrue($this->resolver->sameOutlet(
+            $this->resolver->outletKey('https://twitter.com/indianopinion/status/1'),
+            $this->resolver->outletKey('https://x.com/indianopinion/status/1')
+        ));
+        self::assertSame('alias of twitter.com', $this->resolver->explain('twitter.com')->find('alias')['note'] ?? null);
+
+        $keyer = new ArticleKeyer($this->resolver);
+        self::assertTrue($keyer->sameArticle(
+            $keyer->articleKey('https://mobile.twitter.com/indianopinion/status/1?ref_src=twsrc'),
+            $keyer->articleKey('https://x.com/indianopinion/status/1')
+        ));
+    }
+
+    /**
+     * Media and API hosts of X are not mirrors of x.com: their paths are media
+     * or API ids, so they keep their own key (pass-through) and a media link
+     * never shares an article key with a profile whose handle equals the id.
+     */
+    public function testMediaAndApiHostsOfXKeepTheirOwnKey(): void
+    {
+        foreach (['pic.twitter.com', 'pic.x.com', 'api.twitter.com', 'api.x.com'] as $host) {
+            self::assertSame($host, $this->resolver->outletKey('https://' . $host . '/abc'), $host);
+            self::assertFalse($this->resolver->sameOutlet($host, 'x.com'), $host);
+        }
+        self::assertSame('host is in the pass-through list; kept whole', $this->resolver->explain('pic.twitter.com')->find('pass-through')['note'] ?? null);
+
+        $keyer = new ArticleKeyer($this->resolver);
+        self::assertSame('pic.twitter.com/abc', $keyer->articleKey('https://pic.twitter.com/abc'));
+        self::assertSame('x.com/abc', $keyer->articleKey('https://twitter.com/abc'));
+        self::assertFalse($keyer->sameArticle(
+            $keyer->articleKey('https://pic.twitter.com/abc'),
+            $keyer->articleKey('https://x.com/abc')
+        ));
+        self::assertFalse($keyer->sameArticle(
+            $keyer->articleKey('https://pic.x.com/abc'),
+            $keyer->articleKey('https://x.com/abc')
+        ));
+        self::assertSame('api.twitter.com/2/tweets', $keyer->articleKey('https://api.twitter.com/2/tweets'));
+    }
+
+    /**
+     * A link shortener is not an alias: t.co links point at any site, so it
+     * keeps its own key and callers resolve it first (see Limitations).
+     */
+    public function testLinkShortenerIsNotAliased(): void
+    {
+        self::assertSame('t.co', $this->resolver->outletKey('https://t.co/AbCdEf123'));
     }
 
     public function testCase23BareHostAndUrlAgree(): void

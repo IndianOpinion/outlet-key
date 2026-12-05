@@ -12,7 +12,8 @@
   "aliases": {
     "bbc.co.uk": "bbc.com",
     "economictimes.com": "economictimes.indiatimes.com",
-    "ndtv.in": "ndtv.com"
+    "ndtv.in": "ndtv.com",
+    "twitter.com": "x.com"
   },
   "articleIdRules": {
     "deccanherald.com": "~-([0-9]{6,})$~D",
@@ -124,10 +125,19 @@
         "/india/some-headline/articleshow/123456789.cms"
       ],
       "text": "Article paths carry /articleshow/<id>.cms. Seed entry from the 0.1.0 product requirements."
+    },
+    "twitter.com": {
+      "added": "2026-12-04",
+      "evidence": "https://github.com/IndianOpinion/outlet-key/issues/6",
+      "text": "The legacy host of X after the 2023 rename. Old links and embeds still use it, and they lead to the same posts, so it is keyed as x.com. t.co is a link shortener, not an alias, and is not listed. The media hosts pic.twitter.com and pic.x.com and the API hosts api.twitter.com and api.x.com are pass-through: their paths are media or API ids, not posts or profiles, so keying them as x.com would let pic.twitter.com/<media id> share an article key with the profile x.com/<handle>."
     }
   },
   "passThrough": [
-    "news.google.com"
+    "api.twitter.com",
+    "api.x.com",
+    "news.google.com",
+    "pic.twitter.com",
+    "pic.x.com"
   ],
   "portalBases": [
     "blogspot.com",
@@ -308,5 +318,5 @@
     "gouv.fr",
     "gv.at"
   ],
-  "version": "2026.11.12"
+  "version": "2026.12.04"
 }
