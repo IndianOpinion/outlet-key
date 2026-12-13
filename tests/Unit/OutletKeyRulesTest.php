@@ -138,6 +138,47 @@ final class OutletKeyRulesTest extends TestCase
     }
 
     /**
+     * Case 22 for a legacy domain (#11): timesofindia.com and its mobile host
+     * key as timesofindia.indiatimes.com, and the articleshow id rule then
+     * gives one article key for both hosts.
+     */
+    public function testCase22LegacyTimesOfIndiaHostIsAnAlias(): void
+    {
+        foreach (['timesofindia.com', 'www.timesofindia.com', 'm.timesofindia.com'] as $host) {
+            self::assertSame('timesofindia.indiatimes.com', $this->resolver->outletKey('https://' . $host . '/city/delhi/story/articleshow/123456789.cms'), $host);
+        }
+        $keyer = new ArticleKeyer($this->resolver);
+        self::assertSame('timesofindia.indiatimes.com/a/123456789', $keyer->articleKey('https://m.timesofindia.com/city/delhi/story/articleshow/123456789.cms'));
+        self::assertSame(
+            $keyer->articleKey('https://timesofindia.indiatimes.com/city/delhi/story/articleshow/123456789.cms'),
+            $keyer->articleKey('https://m.timesofindia.com/city/delhi/story/articleshow/123456789.cms')
+        );
+    }
+
+    /**
+     * Case 36 for Indian Express (#12): an article and its /lite/ AMP variant,
+     * direct or through the AMP cache, give one article key.
+     */
+    public function testIndianExpressLiteVariantKeysAsTheArticle(): void
+    {
+        $keyer = new ArticleKeyer($this->resolver);
+        $key = $keyer->articleKey('https://indianexpress.com/article/india/story-9876543/');
+        self::assertSame('indianexpress.com/a/9876543', $key);
+        $variants = [
+            'https://indianexpress.com/article/india/story-9876543/lite/',
+            'https://indianexpress.com/article/india/story-9876543/lite',
+            'https://www.indianexpress.com/article/india/story-9876543/?utm_source=x',
+            'https://indianexpress-com.cdn.ampproject.org/v/s/indianexpress.com/article/india/story-9876543/lite/',
+        ];
+        foreach ($variants as $url) {
+            self::assertSame($key, $keyer->articleKey($url), $url);
+        }
+        // Outside /article/, and a path that merely ends in "lite", keep plain keys.
+        self::assertSame('indianexpress.com/section/india', $keyer->articleKey('https://indianexpress.com/section/india/'));
+        self::assertSame('indianexpress.com/article/technology/phone-lite', $keyer->articleKey('https://indianexpress.com/article/technology/phone-lite/'));
+    }
+
+    /**
      * Media and API hosts of X are not mirrors of x.com: their paths are media
      * or API ids, so they keep their own key (pass-through) and a media link
      * never shares an article key with a profile whose handle equals the id.
