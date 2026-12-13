@@ -13,10 +13,12 @@
     "bbc.co.uk": "bbc.com",
     "economictimes.com": "economictimes.indiatimes.com",
     "ndtv.in": "ndtv.com",
+    "timesofindia.com": "timesofindia.indiatimes.com",
     "twitter.com": "x.com"
   },
   "articleIdRules": {
     "deccanherald.com": "~-([0-9]{6,})$~D",
+    "indianexpress.com": "~^/article/.+-([0-9]{6,})(?:/lite)?$~D",
     "ndtv.com": "~-([0-9]{6,})$~D",
     "thehindu.com": "~/article([0-9]{6,})\\.ece$~Di",
     "thehindubusinessline.com": "~/article([0-9]{6,})\\.ece$~Di",
@@ -77,6 +79,16 @@
       "added": "2026-11-12",
       "text": "Vertical hosts republish one article under new ids with the same headline slug, so the slug decides. Seed entry from the 0.1.0 product requirements."
     },
+    "indianexpress.com": {
+      "added": "2026-12-13",
+      "evidence": "https://github.com/IndianOpinion/outlet-key/issues/12",
+      "examples": [
+        "/article/india/story-9876543",
+        "/article/india/story-9876543/lite",
+        "/article/cities/delhi/some-headline-10123456"
+      ],
+      "text": "Article paths under /article/ end in -<id>, and the AMP variant is the same path plus /lite. The id rule keys both as indianexpress.com/a/<id>. This moves keys: Indian Express article URLs keyed by their full path before. Other sections keep plain path keys."
+    },
     "nasa.gov": {
       "added": "2026-11-12",
       "text": "Files one release under more than one path with the same headline slug. Seed entry from the 0.1.0 product requirements."
@@ -117,6 +129,11 @@
         "/india/some-headline-words-article-123456789"
       ],
       "text": "Article paths end in -article-<id>. Seed entry from the 0.1.0 product requirements."
+    },
+    "timesofindia.com": {
+      "added": "2026-12-13",
+      "evidence": "https://github.com/IndianOpinion/outlet-key/issues/11",
+      "text": "The legacy short domain of the Times of India, and its mobile host, lead to the same newsroom as timesofindia.indiatimes.com, so they key as that outlet and its articleshow id rule applies to them too. This moves keys: timesofindia.com URLs keyed as timesofindia.com before."
     },
     "timesofindia.indiatimes.com": {
       "added": "2026-11-12",
@@ -318,5 +335,5 @@
     "gouv.fr",
     "gv.at"
   ],
-  "version": "2026.12.04"
+  "version": "2026.12.13"
 }
